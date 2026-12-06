@@ -2,6 +2,8 @@
 
 Projeto prático desenvolvido para demonstração dos pilares de Programação Orientada a Objetos (POO) em Python: abstração, herança, polimorfismo, encapsulamento e tratamento de exceções.
 
+**Projeto Computacional 2 (evolução do 1):** agora o sistema possui **interface gráfica (Tkinter)** e **persistência de dados (SQLite)**.
+
 ---
 
 ## 📌 Funcionalidades
@@ -11,12 +13,16 @@ Projeto prático desenvolvido para demonstração dos pilares de Programação O
 - Prazos automáticos de devolução (14 dias) e identificação de atrasos.
 - Busca no acervo por título parcial ou ISBN exato.
 - Utilização de decoradores para registo de operações concluídas com sucesso.
+- **(Novo)** Interface gráfica com abas de Acervo, Usuários e Empréstimos (Tkinter).
+- **(Novo)** Persistência em banco SQLite: livros, usuários e empréstimos continuam salvos ao fechar o programa.
+- **(Novo)** CRUD completo de livros e usuários: cadastrar, listar/buscar, atualizar e excluir (excluir é bloqueado se houver empréstimo em aberto).
+- **(Novo)** Bloqueio de cadastro duplicado (ISBN, matrícula e CPF únicos) com exceções próprias.
 
 ---
 
 ## 🛠️ Tecnologias e Bibliotecas
 - **Python 3.10+**
-- Módulos nativos da linguagem: `abc`, `datetime`, `functools`
+- Módulos nativos da linguagem: `abc`, `datetime`, `functools`, `sqlite3` (persistência), `tkinter` (interface gráfica)
 
 ---
 
@@ -30,6 +36,7 @@ classDiagram
         #_cpf: str
         +nome() str
         +cpf() str
+        +atualizar_dados(nome, cpf) void
         +apresentar()* str
     }
 
@@ -61,6 +68,7 @@ classDiagram
         +isbn() str
         +ano() int
         +disponivel() bool
+        +atualizar_dados(titulo, autor, ano) void
         +marcar_como_emprestado() void
         +marcar_como_disponivel() void
         +__eq__(other) bool
@@ -83,13 +91,44 @@ classDiagram
         -_acervo: list
         -_usuarios: list
         -_emprestimos: list
+        -_repositorio: RepositorioSQLite
+        +com_banco(nome, caminho)$ Biblioteca
         +cadastrar_livro(livro) void
         +cadastrar_usuario(usuario) void
+        +atualizar_livro(isbn, titulo, autor, ano) void
+        +remover_livro(isbn) void
+        +atualizar_usuario(matricula, nome, cpf) void
+        +remover_usuario(matricula) void
         +buscar_livro_por_isbn(isbn) Livro
         +buscar_livro_por_titulo(titulo) list
         +buscar_usuario_por_matricula(matricula) Usuario
         +emprestar_livro(matricula, isbn) Emprestimo
         +devolver_livro(matricula, isbn) Emprestimo
+        +carregar(livros, usuarios, emprestimos) void
+    }
+
+    class RepositorioSQLite {
+        -_caminho: str
+        +salvar_livro(livro) void
+        +salvar_usuario(usuario) void
+        +salvar_emprestimo(emprestimo) void
+        +excluir_livro(isbn) void
+        +excluir_usuario(matricula) void
+        +carregar_tudo() tuple
+    }
+
+    class InterfaceBiblioteca {
+        +biblioteca: Biblioteca
+        +cadastrar_livro() void
+        +cadastrar_usuario() void
+        +atualizar_livro() void
+        +excluir_livro() void
+        +atualizar_usuario() void
+        +excluir_usuario() void
+        +emprestar() void
+        +devolver() void
+        +atualizar_tudo() void
+        +executar() void
     }
 
     Pessoa <|-- Usuario
@@ -97,6 +136,8 @@ classDiagram
     Biblioteca "1" *-- "*" Livro
     Biblioteca "1" *-- "*" Usuario
     Biblioteca "1" *-- "*" Emprestimo
+    Biblioteca --> RepositorioSQLite : usa
+    InterfaceBiblioteca --> Biblioteca : controla
     Emprestimo "1" --> "1" Livro
     Emprestimo "1" --> "1" Usuario
 ```
@@ -108,6 +149,14 @@ classDiagram
 ```bash
 python src/main.py
 ```
+
+Abre a interface gráfica. Os dados são salvos no arquivo `biblioteca.db` (criado automaticamente na primeira execução).
+
+Outros scripts em `src/`:
+- `demo_console.py`: demonstração antiga em console (Projeto 1).
+- `teste_persistencia.py`: teste automático da persistência.
+
+> No Linux pode ser necessário instalar o Tkinter: `sudo apt install python3-tk`.
 
 ---
 
