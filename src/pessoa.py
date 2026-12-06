@@ -20,6 +20,10 @@ class Pessoa(ABC):
     def cpf(self):
         return self._cpf
 
+    def atualizar_dados(self, nome, cpf):
+        self._nome = nome
+        self._cpf = cpf
+
     @abstractmethod
     def apresentar(self):
         """

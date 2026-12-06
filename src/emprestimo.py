@@ -8,12 +8,13 @@ class Emprestimo:
     Representa a relação entre um usuário e um livro emprestado.
     """
 
-    def __init__(self, livro, usuario):
+    def __init__(self, livro, usuario, data_emprestimo=None, data_devolucao=None):
         self.livro = livro
         self.usuario = usuario
-        self.data_emprestimo = date.today()
+        # Os parâmetros de data permitem recriar um empréstimo salvo no banco.
+        self.data_emprestimo = data_emprestimo or date.today()
         self.data_prevista_devolucao = self.data_emprestimo + timedelta(days=DIAS_PARA_DEVOLUCAO)
-        self.data_devolucao = None  # só é preenchida quando o livro é devolvido
+        self.data_devolucao = data_devolucao  # só é preenchida quando o livro é devolvido
 
     def registrar_devolucao(self):
         self.data_devolucao = date.today()

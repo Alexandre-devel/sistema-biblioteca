@@ -3,12 +3,12 @@ class Livro:
     Representa um livro do acervo da biblioteca.
     """
 
-    def __init__(self, titulo, autor, isbn, ano):
+    def __init__(self, titulo, autor, isbn, ano, disponivel=True):
         self._titulo = titulo
         self._autor = autor
         self._isbn = isbn
         self._ano = ano
-        self._disponivel = True  # todo livro começa disponível no acervo
+        self._disponivel = disponivel  # todo livro novo começa disponível no acervo
 
     @property
     def titulo(self):
@@ -31,6 +31,12 @@ class Livro:
         # Só permite CONSULTAR se está disponível. Quem controla essa mudança
         # é a própria Biblioteca, através dos métodos abaixo.
         return self._disponivel
+
+    def atualizar_dados(self, titulo, autor, ano):
+        # O ISBN não muda: ele é a identificação do livro.
+        self._titulo = titulo
+        self._autor = autor
+        self._ano = ano
 
     def marcar_como_emprestado(self):
         self._disponivel = False
